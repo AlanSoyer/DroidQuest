@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,7 +29,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// Класс для хранения вопроса
+// Модель данных
 data class Question(val text: String, val answer: Boolean)
 
 @Composable
@@ -44,7 +45,8 @@ fun DroidQuestApp(modifier: Modifier = Modifier) {
         Question("AndroidManifest.xml предоставляет системе основную информацию о программе", true)
     )
 
-    var currentIndex by remember { mutableStateOf(0) }
+    // rememberSaveable сохраняет состояние при повороте экрана
+    var currentIndex by rememberSaveable { mutableStateOf(0) }
     val currentQuestion = questions[currentIndex]
 
     Column(

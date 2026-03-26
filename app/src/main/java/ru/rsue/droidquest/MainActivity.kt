@@ -7,7 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,35 +28,67 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// Класс для хранения вопроса
+data class Question(val text: String, val answer: Boolean)
+
 @Composable
 fun DroidQuestApp(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+
+    // Список вопросов
+    val questions = listOf(
+        Question("OC Android основана на ядре Linux", true),
+        Question("Разметка LinearLayout позиционирует свои дочерние элементы в строки и столбцы", true),
+        Question("Компонент Android-приложения Service предоставляет доступ к данным", false),
+        Question("Ресурсы приложения содержатся в отдельном файле XML", true),
+        Question("AndroidManifest.xml предоставляет системе основную информацию о программе", true)
+    )
+
+    var currentIndex by remember { mutableStateOf(0) }
+    val currentQuestion = questions[currentIndex]
 
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        // Текст вопроса
         Text(
-            text = "OC Android основана на ядре Linux",
+            text = currentQuestion.text,
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(24.dp)
         )
 
+        // Кнопки Да/Нет
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Button(onClick = {
-                Toast.makeText(context, "Верно!", Toast.LENGTH_SHORT).show()
+                checkAnswer(currentQuestion.answer, true, context)
             }) {
                 Text("Да")
             }
 
             Button(onClick = {
-                Toast.makeText(context, "Не верно!", Toast.LENGTH_SHORT).show()
+                checkAnswer(currentQuestion.answer, false, context)
             }) {
                 Text("Нет")
             }
         }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Кнопка "Далее"
+        Button(onClick = {
+            currentIndex = (currentIndex + 1) % questions.size
+        }) {
+            Text("Далее")
+        }
     }
+}
+
+// Функция проверки ответа
+fun checkAnswer(correctAnswer: Boolean, userAnswer: Boolean, context: android.content.Context) {
+    val message = if (userAnswer == correctAnswer) "Верно!" else "Не верно!"
+    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 }
